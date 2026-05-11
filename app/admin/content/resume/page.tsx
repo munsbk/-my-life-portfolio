@@ -30,16 +30,21 @@ export default function ResumeAdminPage() {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("resumeData");
-
-    if (saved) {
-      try {
-        setResume(JSON.parse(saved));
-      } catch {
-        setResume(null);
-      }
-    }
+    fetchResume();
   }, []);
+
+  async function fetchResume() {
+    try {
+      const res = await fetch("/api/resume");
+      const data = await res.json();
+
+      if (data?.fileUrl) {
+        setResume(data);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -62,7 +67,14 @@ export default function ResumeAdminPage() {
         uploadedAt: new Date().toLocaleDateString(),
       };
 
-      localStorage.setItem("resumeData", JSON.stringify(newResume));
+      await fetch("/api/resume", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newResume),
+      });
+
       setResume(newResume);
     } catch (error) {
       console.error(error);
@@ -73,8 +85,11 @@ export default function ResumeAdminPage() {
     }
   };
 
-  const handleDelete = () => {
-    localStorage.removeItem("resumeData");
+  const handleDelete = async () => {
+    await fetch("/api/resume", {
+      method: "DELETE",
+    });
+
     setResume(null);
   };
 
@@ -96,18 +111,9 @@ export default function ResumeAdminPage() {
         <div className="mt-10 rounded-[2rem] border border-slate-200 bg-white p-7 shadow-lg dark:border-purple-500/30 dark:bg-[#1d2a3d] dark:shadow-[0_0_35px_rgba(124,58,237,0.25)]">
           <h2 className="text-2xl font-black">Upload Resume</h2>
 
-          <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-gray-300">
-            Upload your resume in PDF format. The file will be uploaded to
-            Cloudinary and saved as a permanent URL.
-          </p>
-
           <label className="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-cyan-500/40 bg-cyan-50 px-6 py-10 text-center transition hover:bg-cyan-100 dark:border-cyan-300/40 dark:bg-white/5 dark:hover:bg-white/10">
             <span className="text-lg font-bold text-cyan-700 dark:text-cyan-300">
               {uploading ? "Uploading..." : "Click to Upload PDF"}
-            </span>
-
-            <span className="mt-2 text-sm text-slate-500 dark:text-gray-400">
-              Only PDF files are supported
             </span>
 
             <input
@@ -118,38 +124,17 @@ export default function ResumeAdminPage() {
               className="hidden"
             />
           </label>
-
-          {uploading && (
-            <p className="mt-5 text-sm font-semibold text-yellow-600 dark:text-yellow-300">
-              Uploading resume to Cloudinary...
-            </p>
-          )}
         </div>
 
         {resume && (
-          <div className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-7 shadow-lg dark:border-purple-500/30 dark:bg-[#1d2a3d] dark:shadow-[0_0_35px_rgba(124,58,237,0.25)]">
+          <div className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-7 shadow-lg dark:border-purple-500/30 dark:bg-[#1d2a3d]">
             <h2 className="text-2xl font-black">Current Resume</h2>
 
             <div className="mt-5 rounded-2xl bg-slate-100 p-5 dark:bg-white/5">
-              <p className="text-sm text-slate-500 dark:text-gray-400">
-                File Name
-              </p>
-              <p className="mt-1 break-words font-bold text-slate-900 dark:text-white">
-                {resume.fileName}
-              </p>
+              <p className="font-bold">{resume.fileName}</p>
 
-              <p className="mt-4 text-sm text-slate-500 dark:text-gray-400">
-                Uploaded Date
-              </p>
-              <p className="mt-1 font-bold text-slate-900 dark:text-white">
-                {resume.uploadedAt}
-              </p>
-
-              <p className="mt-4 text-sm text-slate-500 dark:text-gray-400">
-                Cloudinary URL
-              </p>
-              <p className="mt-1 break-all text-xs font-semibold text-cyan-700 dark:text-cyan-300">
-                {resume.fileUrl}
+              <p className="mt-2 text-sm">
+                Uploaded: {resume.uploadedAt}
               </p>
             </div>
 
@@ -158,23 +143,15 @@ export default function ResumeAdminPage() {
                 href={resume.fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-200 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                className="rounded-full border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-bold"
               >
-                View Resume →
-              </a>
-
-              <a
-                href={resume.fileUrl}
-                download={resume.fileName}
-                className="rounded-full bg-cyan-300 px-6 py-3 text-sm font-bold text-black transition hover:bg-cyan-200"
-              >
-                Download
+                View Resume
               </a>
 
               <button
                 type="button"
                 onClick={handleDelete}
-                className="rounded-full border border-red-400/40 bg-red-500/10 px-6 py-3 text-sm font-bold text-red-600 transition hover:bg-red-500/20 dark:text-red-300"
+                className="rounded-full border border-red-400/40 bg-red-500/10 px-6 py-3 text-sm font-bold text-red-600"
               >
                 Delete
               </button>

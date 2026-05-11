@@ -11,17 +11,31 @@ type ResumeData = {
 
 export default function Resume() {
   const [resume, setResume] = useState<ResumeData | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const saved = localStorage.getItem("resumeData");
-
-    if (saved) {
+    async function fetchResume() {
       try {
-        setResume(JSON.parse(saved));
-      } catch {
+        const res = await fetch("/api/resume", {
+          cache: "no-store",
+        });
+
+        const data = await res.json();
+
+        if (data?.fileUrl) {
+          setResume(data);
+        } else {
+          setResume(null);
+        }
+      } catch (error) {
+        console.error("Failed to fetch resume:", error);
         setResume(null);
+      } finally {
+        setLoading(false);
       }
     }
+
+    fetchResume();
   }, []);
 
   const pdfPreviewUrl = resume
@@ -32,10 +46,8 @@ export default function Resume() {
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-[#050505] dark:text-white">
-      {/* ================= HERO ================= */}
       <section className="relative overflow-hidden rounded-b-[2rem]">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[size:45px_45px] sm:bg-[size:70px_70px] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)]" />
-
         <div className="absolute inset-0 bg-gradient-to-br from-cyan-100 via-purple-100 to-pink-100 dark:from-blue-700/70 dark:via-purple-800/70 dark:to-[#12051f]" />
 
         <div className="relative mx-auto flex min-h-[360px] max-w-7xl flex-col items-center justify-center px-4 py-16 text-center sm:min-h-[420px] sm:px-8 sm:py-20 lg:px-12">
@@ -50,16 +62,18 @@ export default function Resume() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-3xl text-sm leading-7 text-slate-700 sm:text-lg sm:leading-8 dark:text-blue-100">
-            My latest updated resume is available below for preview and
-            download.
+            My latest updated resume is available below for preview and download.
           </p>
         </div>
       </section>
 
-      {/* ================= CONTENT ================= */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-16 lg:px-12">
-        {!resume ? (
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-8 text-center shadow-lg sm:rounded-[2rem] dark:border-purple-500/30 dark:bg-[#1d2a3d] dark:shadow-[0_0_45px_rgba(124,58,237,0.3)]">
+        {loading ? (
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-8 text-center shadow-lg sm:rounded-[2rem] dark:border-purple-500/30 dark:bg-[#1d2a3d]">
+            <h2 className="text-2xl font-black">Loading Resume...</h2>
+          </div>
+        ) : !resume ? (
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-8 text-center shadow-lg sm:rounded-[2rem] dark:border-purple-500/30 dark:bg-[#1d2a3d]">
             <h2 className="text-2xl font-black text-slate-900 sm:text-3xl dark:text-white">
               No Resume Uploaded Yet
             </h2>
@@ -70,8 +84,7 @@ export default function Resume() {
           </div>
         ) : (
           <>
-            {/* ================= INFO CARD ================= */}
-            <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-lg sm:rounded-[2rem] sm:p-8 dark:border-purple-500/30 dark:bg-[#1d2a3d] dark:shadow-[0_0_45px_rgba(124,58,237,0.3)]">
+            <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-lg sm:rounded-[2rem] sm:p-8 dark:border-purple-500/30 dark:bg-[#1d2a3d]">
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-700 dark:text-cyan-300">
@@ -105,7 +118,7 @@ export default function Resume() {
                     href={resume.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 px-7 py-4 text-center font-black text-white shadow-lg shadow-purple-900/30 transition duration-300 hover:scale-[1.03] hover:shadow-2xl hover:shadow-purple-600/50"
+                    className="rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 px-7 py-4 text-center font-black text-white shadow-lg shadow-purple-900/30 transition duration-300 hover:scale-[1.03]"
                   >
                     Download Resume
                   </a>
@@ -113,8 +126,7 @@ export default function Resume() {
               </div>
             </div>
 
-            {/* ================= PDF VIEWER ================= */}
-            <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-3 shadow-lg sm:rounded-[2rem] dark:border-purple-500/30 dark:bg-[#1d2a3d] dark:shadow-[0_0_45px_rgba(124,58,237,0.3)]">
+            <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-3 shadow-lg sm:rounded-[2rem] dark:border-purple-500/30 dark:bg-[#1d2a3d]">
               <iframe
                 src={pdfPreviewUrl}
                 className="h-[650px] w-full rounded-[1rem] bg-white sm:h-[800px] sm:rounded-[1.5rem]"
