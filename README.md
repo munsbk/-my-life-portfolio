@@ -1,36 +1,168 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Life Portfolio
 
-## Getting Started
+A modern full-stack personal portfolio and life management platform built with Next.js, MongoDB, Tailwind CSS, and Cloudinary.
 
-First, run the development server:
+This project is more than a traditional portfolio website. It combines personal branding, content management, productivity tracking, finance monitoring, and life documentation into one unified system.
+
+## Live Demo
+
+https://my-life-portfolio.vercel.app
+
+---
+
+# Features
+
+## Public Portfolio
+
+- Modern responsive landing page
+- About page with education, work experience, research interests, and career goals
+- Projects showcase
+- Publications page
+- Achievements section
+- Resume viewer and download
+- Life Logs system for books, movies, courses, and personal growth tracking
+- Dark / Light mode
+- Smooth UI transitions and animations
+
+---
+
+## Admin Dashboard
+
+Protected admin panel for managing all portfolio content dynamically.
+
+### Content Management
+
+- Home page editor
+- About page editor
+- Projects manager
+- Publications manager
+- Achievements manager
+- Resume manager
+- Life Logs manager
+
+### Personal Productivity Tools
+
+- Task management system
+- Habit tracker
+- Daily journal
+- Routine planner
+- Finance tracker with:
+  - income/expense tracking
+  - category analytics
+  - monthly summaries
+  - CSV export
+  - KRW → BDT conversion
+
+---
+
+# Tech Stack
+
+## Frontend
+
+- Next.js 15+
+- React
+- TypeScript
+- Tailwind CSS
+
+## Backend
+
+- Next.js API Routes
+- MongoDB Atlas
+
+## Authentication
+
+- NextAuth.js
+- Google OAuth
+
+## Media Storage
+
+- Cloudinary
+
+## Deployment
+
+- Vercel
+
+---
+
+# Folder Structure
 
 ```bash
+app/
+ ├── about/
+ ├── achievements/
+ ├── admin/
+ ├── api/
+ ├── life-logs/
+ ├── projects/
+ ├── publications/
+ ├── resume/
+
+components/
+lib/
+public/
+
+Environment Variables
+
+Create a .env.local file:
+MONGODB_URI=
+MONGODB_DB=
+
+AUTH_SECRET=
+AUTH_URL=
+
+AUTH_GOOGLE_ID=
+AUTH_GOOGLE_SECRET=
+
+ADMIN_PASSWORD=
+
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+
+Installation
+
+Clone the repository:
+
+git clone https://github.com/munsbk/-my-life-portfolio.git
+
+Install dependencies:
+
+npm install
+
+Run development server:
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Build production version:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+npm run build
+Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project is deployed using Vercel.
 
-## Learn More
+git add .
+git commit -m "update"
+git push
 
-To learn more about Next.js, take a look at the following resources:
+Vercel automatically redeploys after each push.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Future Improvements
+Custom domain
+SEO optimization
+Analytics dashboard
+Blog system
+Markdown support
+Image optimization
+Admin role system
+Mobile app version
+Author
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Mohammad Kawsar
 
-## Deploy on Vercel
+AI
+Computer Vision
+Embedded Systems
+Full Stack Development
+License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is for personal portfolio and educational purposes.
