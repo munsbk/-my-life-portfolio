@@ -1,33 +1,92 @@
 import { NextResponse } from "next/server";
+import clientPromise from "@/lib/mongodb";
 
-let resumeData = {
-  fileName: "",
-  fileUrl: "",
-  uploadedAt: "",
-};
+export const runtime = "nodejs";
 
 export async function GET() {
-  return NextResponse.json(resumeData);
+  try {
+    const client = await clientPromise;
+    const db = client.db(process.env.MONGODB_DB);
+
+    const resume = await db.collection("resume").findOne({
+      key: "main-resume",
+    });
+
+    return NextResponse.json(resume || {});
+  } catch (error) {
+    console.error("GET /api/resume error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to fetch resume" },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: Request) {
-  const body = await req.json();
+  try {
+    const body = await req.json();
 
-  resumeData = body;
+    if (!body.fileUrl) {
+      return NextResponse.json(
+        { message: "Resume file URL is required" },
+        { status: 400 }
+      );
+    }
 
-  return NextResponse.json({
-    success: true,
-  });
+    const client = await clientPromise;
+    const db = client.db(process.env.MONGODB_DB);
+
+    const resumeData = {
+      key: "main-resume",
+      fileName: body.fileName || "",
+      fileUrl: body.fileUrl || "",
+      uploadedAt: body.uploadedAt || new Date().toLocaleDateString(),
+      updatedAt: new Date(),
+    };
+
+    await db.collection("resume").updateOne(
+      { key: "main-resume" },
+      {
+        $set: resumeData,
+      },
+      {
+        upsert: true,
+      }
+    );
+
+    return NextResponse.json({
+      success: true,
+      resume: resumeData,
+    });
+  } catch (error) {
+    console.error("POST /api/resume error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to save resume" },
+      { status: 500 }
+    );
+  }
 }
 
 export async function DELETE() {
-  resumeData = {
-    fileName: "",
-    fileUrl: "",
-    uploadedAt: "",
-  };
+  try {
+    const client = await clientPromise;
+    const db = client.db(process.env.MONGODB_DB);
 
-  return NextResponse.json({
-    success: true,
-  });
+    await db.collection("resume").deleteOne({
+      key: "main-resume",
+    });
+
+    return NextResponse.json({
+      success: true,
+    });
+  } catch (error) {
+    console.error("DELETE /api/resume error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to delete resume" },
+      { status: 500 }
+    );
+  }
 }

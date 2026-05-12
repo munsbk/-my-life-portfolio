@@ -45,6 +45,7 @@ export async function POST(request: Request) {
       year: body.year || "",
       description: body.description || "",
       link: body.link || "",
+      type: body.type || "Journal",
       createdAt: new Date(),
       updatedAt: new Date(),
     };

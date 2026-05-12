@@ -33,6 +33,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
           year: body.year || "",
           description: body.description || "",
           link: body.link || "",
+          type: body.type || "Journal",
           updatedAt: new Date(),
         },
       }
