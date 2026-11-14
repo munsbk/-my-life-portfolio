@@ -129,7 +129,6 @@ export default function AboutAdminPage() {
     setContent({
       ...content,
       education: [
-        ...content.education,
         {
           degree: "",
           institution: "",
@@ -137,6 +136,7 @@ export default function AboutAdminPage() {
           department: "",
           result: "",
         },
+        ...content.education,
       ],
     });
     setSaved(false);
@@ -161,7 +161,7 @@ export default function AboutAdminPage() {
   const addInterest = () => {
     setContent({
       ...content,
-      researchInterests: [...content.researchInterests, ""],
+      researchInterests: ["", ...content.researchInterests],
     });
     setSaved(false);
   };
@@ -196,13 +196,13 @@ export default function AboutAdminPage() {
     setContent({
       ...content,
       workExperience: [
-        ...content.workExperience,
         {
           company: "",
           designation: "",
           responsibilities: "",
           timeFrame: "",
         },
+        ...content.workExperience,
       ],
     });
     setSaved(false);

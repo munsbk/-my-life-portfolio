@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 export default async function AdminLoginPage() {
   const session = await auth();
 
-  // If already logged in → go to admin
-  if (session) {
-    redirect("/admin");
-  }
+  //If already logged in → go to admin
+ if (session) {
+   redirect("/admin");
+ }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-[#050505]">
