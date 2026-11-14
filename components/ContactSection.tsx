@@ -130,7 +130,9 @@ export default function ContactSection() {
             </a>
 
             <a
-              href="#"
+              href="https://scholar.google.com/citations?user=ZMXDPAoAAAAJ&hl=en"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Google Scholar"
               className={`${baseIcon} hover:border-[#4285F4] hover:bg-[#4285F4] hover:shadow-[#4285F4]/50`}
             >
